@@ -1,0 +1,6 @@
+# 數學名師教室語音（Google Cloud 文字轉語音）
+# 聲音可用：cmn-TW-Wavenet-A、cmn-TW-Wavenet-B、cmn-TW-Wavenet-C、cmn-TW-Standard-A、cmn-TW-Standard-B、cmn-TW-Standard-C
+# 換聲音或語速後，所有句子都會重新產生
+# 語速設得比國語慢一點，適合一步一步聽數學解說；孩子在遊戲裡還可以用「說話速度」再調快調慢
+聲音 = cmn-TW-Wavenet-A
+語速 = 0.75

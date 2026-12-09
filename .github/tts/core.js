@@ -106,12 +106,20 @@ function xmlEscape(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
 
+// 要「連在一起唸」的詞：整個詞包成一個 phoneme，避免 Google 把它拆開、中間斷掉
+const WORD_RULES = [
+  { w: '除以', py: 'chu2 yi3' },
+];
+
 function buildSSML(text, rules) {
   const { chars, ann } = annotate(text, rules);
   let out = '';
-  chars.forEach((c, i) => {
+  for (let i = 0; i < chars.length; i++) {
+    const wr = WORD_RULES.find(r => chars.slice(i, i + [...r.w].length).join('') === r.w);
+    if (wr) { out += `<phoneme alphabet="pinyin" ph="${wr.py}">${xmlEscape(wr.w)}</phoneme>`; i += [...wr.w].length - 1; continue; }
+    const c = chars[i];
     out += ann[i] ? `<phoneme alphabet="pinyin" ph="${ann[i].py}">${xmlEscape(c)}</phoneme>` : xmlEscape(c);
-  });
+  }
   return `<speak>${out}</speak>`;
 }
 

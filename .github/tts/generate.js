@@ -58,7 +58,7 @@ function readLines(fileLabel, content, folder) {
     if (!raw.trim() || raw.trim().startsWith('#')) return;
     let name, text;
     const bar = raw.search(/[|｜]/);
-    if (bar > 0) {
+    if (bar > 0 && !folder) { // 題目/ 資料夾裡一行就是一句（句子裡可能有 ｜），不拆檔名
       name = raw.slice(0, bar).trim();
       text = raw.slice(bar + 1).trim();
     } else if (folder) {

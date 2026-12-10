@@ -111,10 +111,15 @@ const WORD_RULES = [
   { w: '除以', py: 'chu2 yi3' },
 ];
 
+// 要「停一下」的地方：｜前後都符合時，在｜的位置停頓（避免「千、百、十、一開始」被唸成「一開始」）
+const BREAK_RULES = ['十、一｜開始'];
+
 function buildSSML(text, rules) {
   const { chars, ann } = annotate(text, rules);
   let out = '';
   for (let i = 0; i < chars.length; i++) {
+    for (const b of BREAK_RULES) { const [a, z] = b.split('｜').map(x => [...x]);
+      if (i >= a.length && chars.slice(i - a.length, i).join('') === a.join('') && chars.slice(i, i + z.length).join('') === z.join('')) out += '<break time="300ms"/>'; }
     const wr = WORD_RULES.find(r => chars.slice(i, i + [...r.w].length).join('') === r.w);
     if (wr) { out += `<phoneme alphabet="pinyin" ph="${wr.py}">${xmlEscape(wr.w)}</phoneme>`; i += [...wr.w].length - 1; continue; }
     const c = chars[i];

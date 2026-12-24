@@ -173,7 +173,13 @@ document.addEventListener('play',function(e){document.querySelectorAll('audio').
   for (const it of items) {
     const hash = crypto.createHash('sha1').update(JSON.stringify([voice, rate, it.ssml])).digest('hex').slice(0, 12);
     const file = path.join(AUDIO_DIR, it.name + '.mp3');
-    if (manifest[it.name] && manifest[it.name].hash === hash && fs.existsSync(file)) { kept++; continue; }
+    if (manifest[it.name] && manifest[it.name].hash === hash && fs.existsSync(file)) {
+      if (it.folder === 'lv' && !manifest[it.name].small) { // 舊的片段檔：補做縮小
+        const b = shrink(fs.readFileSync(file)); if (b.length < fs.statSync(file).size) fs.writeFileSync(file, b);
+        manifest[it.name].small = 1;
+      }
+      kept++; continue;
+    }
     todo.push({ it, hash, file });
   }
   console.log(`要錄 ${todo.length} 句，沿用 ${kept} 句。`);
@@ -187,6 +193,7 @@ document.addEventListener('play',function(e){document.querySelectorAll('audio').
         if (it.folder === 'lv') buf = shrink(buf); // 過關遊戲的片段：去掉前後空白、檔案變小
         fs.writeFileSync(file, buf);
         manifest[it.name] = { hash, text: it.text };
+        if (it.folder === 'lv') manifest[it.name].small = 1;
         made++;
         if (made % 100 === 0) console.log(`…已錄 ${made} / ${todo.length}`);
       } catch (e) {

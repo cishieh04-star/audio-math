@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: 安裝 ffmpeg（過關遊戲片段去掉空白、縮小檔案）
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
       - name: 產生 mp3 和試聽頁
         env:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}

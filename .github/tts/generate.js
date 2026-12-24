@@ -109,6 +109,18 @@ async function synth(ssml) {
   throw new Error('Google 一直忙線，請稍後再按一次重新執行。');
 }
 
+// 過關遊戲片段：用 ffmpeg 去掉前後的靜音，轉成 32kbps（沒有 ffmpeg 就用原檔）
+function shrink(buf) {
+  try {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-af',
+      'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse',
+      '-ac', '1', '-ar', '24000', '-b:a', '32k', '-f', 'mp3', 'pipe:1'], { input: buf, maxBuffer: 64 * 1024 * 1024 });
+    if (r.status === 0 && r.stdout && r.stdout.length > 500) return r.stdout;
+  } catch (e) {}
+  return buf;
+}
+
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
 function buildIndex(list) {
@@ -170,8 +182,9 @@ document.addEventListener('play',function(e){document.querySelectorAll('audio').
     while (!stopAll && next < todo.length) {
       const { it, hash, file } = todo[next++];
       try {
-        const buf = await synth(it.ssml);
+        let buf = await synth(it.ssml);
         fs.mkdirSync(path.dirname(file), { recursive: true });
+        if (it.folder === 'lv') buf = shrink(buf); // 過關遊戲的片段：去掉前後空白、檔案變小
         fs.writeFileSync(file, buf);
         manifest[it.name] = { hash, text: it.text };
         made++;
@@ -201,7 +214,7 @@ document.addEventListener('play',function(e){document.querySelectorAll('audio').
     fs.mkdirSync(path.join(AUDIO_DIR, f), { recursive: true });
     fs.writeFileSync(path.join(AUDIO_DIR, f, 'manifest.json'), JSON.stringify({ voice, rate, keys }) + '\n');
   });
-  fs.writeFileSync(path.join(ROOT, 'index.html'), buildIndex(items));
+  fs.writeFileSync(path.join(ROOT, 'index.html'), buildIndex(items.filter(it => it.folder !== 'lv')));
 
   console.log(`\n新產生 ${made} 個，沒變動沿用 ${kept} 個。`);
   if (removed.length) console.log(`題目.txt 已刪除、但保留 mp3 的：${removed.join('、')}`);

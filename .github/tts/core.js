@@ -109,6 +109,9 @@ function xmlEscape(s) {
 // 要「連在一起唸」的詞：整個詞包成一個 phoneme，避免 Google 把它拆開、中間斷掉
 const WORD_RULES = [
   { w: '除以', py: 'chu2 yi3' },
+  { w: '個位數', py: 'ge4 wei4 shu4' },
+  { w: '個位', py: 'ge4 wei4' },
+  { w: '倍數', py: 'bei4 shu4' },
 ];
 
 // 要「停一下」的地方：｜前後都符合時，在｜的位置停頓（避免「千、百、十、一開始」被唸成「一開始」）

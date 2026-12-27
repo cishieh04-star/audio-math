@@ -117,7 +117,10 @@ const WORD_RULES = [
 // 要「停一下」的地方：｜前後都符合時，在｜的位置停頓（避免「千、百、十、一開始」被唸成「一開始」）
 const BREAK_RULES = ['十、一｜開始'];
 
+// 有算式的句子（含「等於」），逗號、頓號後面停一下，免得式子連在一起聽不清楚
+const PAUSE = { '，': '450ms', '；': '450ms', '、': '300ms', '：': '300ms' };
 function buildSSML(text, rules) {
+  const EQ = text.includes('等於');
   const { chars, ann } = annotate(text, rules);
   let out = '';
   for (let i = 0; i < chars.length; i++) {
@@ -127,6 +130,7 @@ function buildSSML(text, rules) {
     if (wr) { out += `<phoneme alphabet="pinyin" ph="${wr.py}">${xmlEscape(wr.w)}</phoneme>`; i += [...wr.w].length - 1; continue; }
     const c = chars[i];
     out += ann[i] ? `<phoneme alphabet="pinyin" ph="${ann[i].py}">${xmlEscape(c)}</phoneme>` : xmlEscape(c);
+    if (EQ && PAUSE[c]) out += `<break time="${PAUSE[c]}"/>`;
   }
   return `<speak>${out}</speak>`;
 }
